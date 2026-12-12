@@ -47,10 +47,12 @@ First run downloads the embedding model (~130 MB) and reranker (~1 GB) from Hugg
 ## Run
 
 ```bash
-streamlit run app.py                        # upload PDFs in the sidebar, then ask questions
+python -m streamlit run app.py              # upload PDFs in the sidebar, then ask questions
 python ingest.py path/to/pdfs/              # or index from the command line
-pytest -q                                   # unit tests (no model downloads needed)
+python -m pytest -q                         # unit tests (no model downloads needed)
 ```
+
+Then open http://localhost:8501 in your browser. Make sure Ollama is running first, or tick **Retrieval only** in the sidebar to test search without an answer model.
 
 ## Evaluate (the resume-worthy part)
 
