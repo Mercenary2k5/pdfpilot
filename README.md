@@ -9,18 +9,37 @@ PDFs → parse (layout, tables, OCR, header/footer removal) → structure-aware 
 Query ─┬─ BM25 ────┐
        └─ Dense ───┴─ RRF (top 50 each) → Cross-encoder (top 40 → top k) → Claude → answer \[1]\[2]
 ```
-
 ## Setup
 
+**macOS / Linux**
 ```bash
-python -m venv .venv \&\& source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-# Free local LLM (default): install Ollama from https://ollama.com, then run: ollama pull qwen2.5:3b
-
-\# Optional paid alternative: set LLM\_PROVIDER=anthropic and ANTHROPIC\_API\_KEY
-
-\# Optional, for scanned PDFs: install Tesseract (apt install tesseract-ocr / brew install tesseract)
 ```
+
+**Windows (PowerShell)**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+If activation is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+
+**Answer model (free, local by default)**
+1. Install [Ollama](https://ollama.com).
+2. Download a model: `ollama pull qwen2.5:3b`
+
+**Optional: Claude API instead of Ollama** (needs paid API credits)
+```bash
+export LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=your-key       # macOS / Linux
+```
+```powershell
+$env:LLM_PROVIDER = "anthropic"; $env:ANTHROPIC_API_KEY = "your-key"   # Windows
+```
+
+**Optional: OCR for scanned PDFs**
+Install Tesseract (`apt install tesseract-ocr`, `brew install tesseract`, or the Windows installer from UB Mannheim).
 
 First run downloads the embedding model (\~130 MB) and reranker (\~1 GB) from Hugging Face.
 
