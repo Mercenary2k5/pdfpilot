@@ -98,3 +98,18 @@ For multilingual PDFs (e.g. Hindi), use `BAAI/bge-m3` with `QUERY\_PREFIX=""` an
 Query rewriting, a retrieval-confidence threshold with an explicit "not found" path, multi-document
 comparison, and a `citation\_accuracy` metric (does each cited page really support the claim?).
 
+
+## Results (preliminary)
+
+Evaluated on 10 hand-written questions over 11 PDFs 1181 chunks). Recall@5 counts a question as hit if a correct page appears in the top 5. Models: `bge-small-en-v1.5` (embeddings), `bge-reranker-base` (reranker), top 40 fused candidates reranked, CPU only.
+
+| Configuration | Recall@5 | MRR | nDCG@10 | Latency (ms) |
+|---|---|---|---|---|
+| BM25 | 0.900 | 0.578 | 0.240 | 11 |
+| Dense | 0.600 | 0.531 | 0.213 | 79 |
+| Hybrid (RRF) | 0.800 | 0.617 | 0.240 | 74 |
+| Hybrid + Reranker | 0.900 | 0.746 | 0.308 | 30865 |
+
+Takeaways: reranking gave the best ranking quality (MRR 0.746) at roughly 400x the latency of hybrid search; dense-only retrieval was weakest on exact-term questions. With only 10 questions, differences of one question move a score by 0.1, so this will be re-run on a larger set.
+
+Reproduce: `python evaluate.py eval/golden_set.json --only-verified --out eval/results.json`

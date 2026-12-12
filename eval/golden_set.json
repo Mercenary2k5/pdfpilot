@@ -1,0 +1,14 @@
+
+[
+  {"question": "What Krippendorff's alpha did the study report between manual and AI grading?", "relevant": [{"doc": "Base_paper.pdf", "pages": [4]}], "verified": true},
+  {"question": "How many students took part in the validation study?", "relevant": [{"doc": "Base_paper.pdf", "pages": [4]}], "verified": true},
+  {"question": "What is the ethics approval number of the study?", "relevant": [{"doc": "Base_paper.pdf", "pages": [5]}], "verified": true},
+  {"question": "Which GPT models are recommended for higher grading accuracy?", "relevant": [{"doc": "Base_paper.pdf", "pages": [2]}], "verified": true},
+  {"question": "Why did AI scores differ from the manual scores?", "relevant": [{"doc": "Base_paper.pdf", "pages": [4]}], "verified": true},
+  {"question": "What file format must the student answers be uploaded in?", "relevant": [{"doc": "Base_paper.pdf", "pages": [2, 3]}], "verified": true},
+  {"question": "Should students' pass or fail depend on the AI grading tool?", "relevant": [{"doc": "Base_paper.pdf", "pages": [5]}], "verified": true},
+  {"question": "How should the temperature be set for short versus long answers?", "relevant": [{"doc": "Base_paper.pdf", "pages": [2]}], "verified": true},
+  {"question": "What messages and roles does the grading function send to the model?", "relevant": [{"doc": "Base_paper.pdf", "pages": [3]}], "verified": true},
+  {"question": "How can figures and math formulas be handled given model limitations?", "relevant": [{"doc": "Base_paper.pdf", "pages": [5]}], "verified": true}
+]
+
