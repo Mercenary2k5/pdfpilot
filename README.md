@@ -39,9 +39,10 @@ $env:LLM_PROVIDER = "anthropic"; $env:ANTHROPIC_API_KEY = "your-key"   # Windows
 ```
 
 **Optional: OCR for scanned PDFs**
+
 Install Tesseract (`apt install tesseract-ocr`, `brew install tesseract`, or the Windows installer from UB Mannheim).
 
-First run downloads the embedding model (\~130 MB) and reranker (\~1 GB) from Hugging Face.
+First run downloads the embedding model (~130 MB) and reranker (~1 GB) from Hugging Face.
 
 ## Run
 
