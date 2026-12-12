@@ -1,0 +1,78 @@
+# PDFPilot
+
+Hybrid search and Q\&A over PDFs: **BM25 + dense embeddings → Reciprocal Rank Fusion → cross-encoder re-ranking → Claude answer with page citations.**
+
+```
+PDFs → parse (layout, tables, OCR, header/footer removal) → structure-aware chunks
+     → BM25 index + embedding index
+
+Query ─┬─ BM25 ────┐
+       └─ Dense ───┴─ RRF (top 50 each) → Cross-encoder (top 40 → top k) → Claude → answer \[1]\[2]
+```
+
+## Setup
+
+```bash
+python -m venv .venv \&\& source .venv/bin/activate
+pip install -r requirements.txt
+# Free local LLM (default): install Ollama from https://ollama.com, then run: ollama pull qwen2.5:3b
+
+\# Optional paid alternative: set LLM\_PROVIDER=anthropic and ANTHROPIC\_API\_KEY
+
+\# Optional, for scanned PDFs: install Tesseract (apt install tesseract-ocr / brew install tesseract)
+```
+
+First run downloads the embedding model (\~130 MB) and reranker (\~1 GB) from Hugging Face.
+
+## Run
+
+```bash
+streamlit run app.py                        # upload PDFs in the sidebar, then ask questions
+python ingest.py path/to/pdfs/              # or index from the command line
+pytest -q                                   # unit tests (no model downloads needed)
+```
+
+## Evaluate (the resume-worthy part)
+
+```bash
+python make\_eval\_set.py --n 60 --out eval/golden\_set.json   # LLM drafts questions from random chunks
+# -> open the file, check every question, set "verified": true (fix/delete bad ones)
+python evaluate.py eval/golden\_set.json --only-verified --out eval/results.json
+```
+
+Outputs a Recall@5 / MRR / nDCG@10 / latency table for BM25, Dense, Hybrid, Hybrid+Rerank.
+Tips for honest numbers: write \~20 questions by hand (especially exact-term ones like section numbers,
+error codes, names), rewrite generated questions so they don't copy the passage's wording, and use a
+corpus of 10+ PDFs so retrieval isn't trivial.
+
+## Project layout
+
+|File|Role|
+|-|-|
+|`pdfpilot/parser.py`|PyMuPDF parsing: headings by font size, tables → markdown, OCR fallback, header/footer removal|
+|`pdfpilot/chunker.py`|Heading-based chunks with overlap; tables kept as separate chunks; page + bbox metadata|
+|`pdfpilot/index.py`|BM25 (identifier-aware tokenizer) + dense index, persistence, per-document filtering|
+|`pdfpilot/fusion.py`|Reciprocal Rank Fusion|
+|`pdfpilot/rerank.py`|Cross-encoder reranker|
+|`pdfpilot/llm.py`|Citation-grounded generation with prompt-injection hardening|
+|`pdfpilot/pipeline.py`|Orchestration + per-stage latency + highlighted page rendering|
+|`app.py` / `evaluate.py` / `make\_eval\_set.py`|UI, ablation study, eval-set drafting|
+
+## Configuration (environment variables)
+
+`EMBED\_MODEL`, `RERANK\_MODEL`, `LLM\_MODEL`, `QUERY\_PREFIX`, `MAX\_WORDS`, `OVERLAP\_WORDS`,
+`CANDIDATES\_PER\_RETRIEVER`, `RERANK\_POOL`, `RRF\_K`. Changing `EMBED\_MODEL` requires re-indexing.
+For multilingual PDFs (e.g. Hindi), use `BAAI/bge-m3` with `QUERY\_PREFIX=""` and `BAAI/bge-reranker-v2-m3`.
+
+## Known limitations (good "future work" and interview material)
+
+* Reading order for multi-column layouts is approximate; swap `parser.py` for Docling/Marker to improve it.
+* Heading detection uses font-size/bold heuristics; some PDFs will need tuning.
+* Dense vectors are held in memory (NumPy). For >100k chunks, move to Qdrant/pgvector.
+* Cross-encoder reranking on CPU adds \~1-3 s; consider caching or a smaller reranker.
+
+## Ideas to extend
+
+Query rewriting, a retrieval-confidence threshold with an explicit "not found" path, multi-document
+comparison, and a `citation\_accuracy` metric (does each cited page really support the claim?).
+

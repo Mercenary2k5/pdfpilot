@@ -1,0 +1,12 @@
+[
+  {
+    "question": "What is the refund window for annual subscriptions?",
+    "relevant": [{"doc": "terms.pdf", "pages": [7]}],
+    "verified": true
+  },
+  {
+    "question": "Which error code indicates a failed handshake?",
+    "relevant": [{"doc": "manual.pdf", "pages": [42, 43]}],
+    "verified": true
+  }
+]
